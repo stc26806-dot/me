@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kshitiz's Little Corner of the Internet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root{
+  --sky:#6CCBF5; --sun:#FFD23F; --pink:#FF5D8F; --grass:#3DDC84; --tang:#FF8A3D; --ink:#22204A; --paper:#FFF9E6;
+  --head:'Bowlby One','Arial Black',Impact,sans-serif; --body:'Patrick Hand','Comic Sans MS',cursive,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);font-size:1.2rem;color:var(--ink);background:var(--paper);overflow-x:hidden;line-height:1.4}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:4px dashed var(--pink);outline-offset:3px}
+section{position:relative;padding:90px 5vw;overflow:hidden}
+.wrap{max-width:1050px;margin:auto}
+h2{font-size:clamp(2rem,6vw,4rem);margin-bottom:12px;transform:rotate(-1.5deg)}
+.sub{margin-bottom:34px;max-width:560px}
+.btn{background:var(--sun);border:4px solid var(--ink);border-radius:14px;padding:10px 22px;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;font-family:var(--head);font-size:1rem;text-decoration:none;display:inline-block}
+.btn:hover{transform:translate(-2px,-2px) rotate(-2deg);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ===== LOADER ===== */
+#loader{position:fixed;inset:0;background:var(--sun);z-index:999;display:grid;place-content:center;text-align:center;gap:18px;transition:transform .8s cubic-bezier(.7,0,.3,1)}
+#loader.gone{transform:translateY(-105%)}
+#loader .bar{width:min(320px,80vw);height:26px;border:4px solid var(--ink);border-radius:20px;background:#fff;position:relative}
+#loader .fill{height:100%;width:0;background:var(--pink);border-radius:14px}
+#loader .pl{position:absolute;top:-30px;left:0;font-size:2rem;transform:translateX(-50%)}
+#loadmsg{font-family:var(--head);font-size:1.3rem}
+
+/* ===== CURSOR ===== */
+#cur{position:fixed;width:26px;height:26px;border:4px solid var(--ink);background:var(--pink);border-radius:50%;pointer-events:none;z-index:998;transform:translate(-50%,-50%);display:none;transition:width .15s,height .15s,background .15s}
+#cur.big{width:54px;height:54px;background:var(--sun);mix-blend-mode:multiply}
+@media (hover:hover) and (pointer:fine){#cur{display:block} body{cursor:none} a,button,.card,.tab,.note{cursor:none}}
+.trail{position:fixed;pointer-events:none;z-index:997;font-size:18px;animation:fade .8s forwards}
+@keyframes fade{to{opacity:0;transform:translateY(20px) scale(.3)}}
+
+/* ===== HERO ===== */
+#hero{min-height:100vh;background:linear-gradient(var(--sky) 0 70%,var(--grass) 70%);display:grid;place-items:center;text-align:center;padding-top:40px}
+.cloud{position:absolute;font-size:5rem;opacity:.95;animation:drift linear infinite;filter:drop-shadow(4px 4px 0 rgba(34,32,74,.15))}
+@keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+.star{position:absolute;font-size:1.4rem;animation:tw 2s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.4) rotate(40deg);opacity:.4}}
+.float{position:absolute;font-size:2.5rem;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-22px) rotate(10deg)}}
+.hero-in{position:relative;z-index:2;max-width:760px}
+#hero h1{font-size:clamp(2.6rem,9vw,6rem);color:var(--sun);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg)}
+#hero h1 span{display:inline-block;animation:pop .6s both}
+@keyframes pop{from{transform:translateY(-120px) scale(0);opacity:0}}
+.welcome{font-size:1.5rem;margin:16px 0 6px}
+.intro{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:12px 18px;display:inline-block;box-shadow:6px 6px 0 var(--ink);transform:rotate(1deg)}
+#me{width:170px;margin:12px auto 0;display:block;cursor:pointer;transition:transform .2s}
+#me:hover{transform:rotate(-6deg) scale(1.06)}
+#me.jump{animation:jump .5s}
+@keyframes jump{40%{transform:translateY(-60px) rotate(12deg)}}
+#say{min-height:50px;font-family:var(--head);font-size:1rem;background:var(--pink);color:#fff;border:4px solid var(--ink);border-radius:30px;display:inline-block;padding:8px 18px;margin-top:6px}
+.fly{position:absolute;top:18%;font-size:3rem;animation:fly 14s linear infinite;z-index:1}
+@keyframes fly{from{left:-10%;transform:rotate(-8deg)}50%{transform:translateY(40px) rotate(4deg)}to{left:110%;transform:rotate(-8deg)}}
+.hint{position:absolute;bottom:14px;width:100%;left:0;text-align:center;font-family:var(--head);font-size:1rem;animation:bob 1.6s infinite}
+
+/* ===== CARDS ===== */
+#who{background:var(--pink)}
+#who h2{color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px}
+.card{perspective:900px;height:250px;background:none;border:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:4px solid var(--ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;box-shadow:7px 7px 0 var(--ink);text-align:center}
+.face .e{font-size:3.6rem}
+.face h3{font-size:1.15rem}
+.back{transform:rotateY(180deg)}
+.card:nth-child(1) .face{background:var(--sky)} .card:nth-child(2) .face{background:var(--grass)} .card:nth-child(3) .face{background:var(--sun)}
+.card:nth-child(4) .face{background:var(--tang)} .card:nth-child(5) .face{background:#fff}
+.card:nth-child(odd){transform:rotate(-2deg)} .card:nth-child(even){transform:rotate(2.5deg)}
+.card:hover .e{animation:wob .5s}
+@keyframes wob{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}
+
+/* ===== TABS ===== */
+#tabs{background:var(--sun)}
+.browser{background:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.bar{background:#ddd;display:flex;gap:4px;align-items:flex-end;padding:10px 10px 0;overflow-x:auto;border-bottom:4px solid var(--ink)}
+.tab{background:#bbb;border:3px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;padding:6px 14px;white-space:nowrap;font-size:1rem}
+.tab.on{background:#fff;font-weight:bold}
+.tab::after{content:" ✕";font-size:.7rem;opacity:.5}
+.url{padding:6px 14px;background:#f3f3f3;border-bottom:3px solid var(--ink);font-size:1rem}
+.win{padding:26px;min-height:230px;display:grid;gap:10px;align-content:start}
+.win h3{font-size:1.6rem}
+.meter{height:22px;border:3px solid var(--ink);border-radius:12px;background:#eee;overflow:hidden;max-width:380px}
+.meter i{display:block;height:100%;width:0;background:var(--grass);transition:width 1s}
+#tabx{margin-top:6px}
+
+/* ===== DREAMS ===== */
+#dreams{background:var(--sky)}
+.board{position:relative;height:520px;border:4px solid var(--ink);border-radius:18px;background:var(--tang);background-image:radial-gradient(#0002 3px,transparent 3px);background-size:26px 26px;touch-action:none}
+.note{position:absolute;width:170px;background:#fff;border:4px solid var(--ink);border-radius:6px;padding:10px 10px 14px;text-align:center;box-shadow:5px 5px 0 var(--ink);user-select:none;touch-action:none}
+.note .e{font-size:3rem;display:block}
+.note b{font-family:var(--head);font-weight:400;font-size:.85rem;display:block}
+.note small{font-size:.95rem;display:block}
+.note::before{content:"📌";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:1.4rem}
+.note.done{background:var(--sun);animation:jump .6s}
+.note.drag{z-index:20;box-shadow:12px 12px 0 var(--ink)}
+.progress{margin-top:16px;font-family:var(--head)}
+
+/* ===== RANDOM ===== */
+#rand{background:var(--grass);text-align:center}
+#fact{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:30px;max-width:640px;margin:0 auto 28px;font-size:1.6rem;min-height:140px;display:grid;place-items:center;box-shadow:8px 8px 0 var(--ink);transform:rotate(-1deg)}
+#fact.shake{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(3deg) scale(1.03)}75%{transform:rotate(-4deg)}}
+#factn{margin-top:12px}
+
+/* ===== GUESTBOOK ===== */
+#guest{background:var(--paper)}
+.book{background:#fffef5;border:4px solid var(--ink);border-radius:8px 20px 20px 8px;padding:24px 24px 24px 56px;box-shadow:10px 10px 0 var(--ink);background-image:repeating-linear-gradient(transparent 0 33px,#8fd3ff 33px 35px);position:relative}
+.book::before{content:"";position:absolute;left:28px;top:0;bottom:0;border-left:3px solid var(--pink)}
+.book input,.book textarea{width:100%;font:inherit;background:transparent;border:0;border-bottom:3px dashed var(--ink);padding:6px;margin-bottom:12px;color:var(--ink)}
+.stick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.stick button{font-size:1.8rem;background:#fff;border:3px solid var(--ink);border-radius:50%;width:50px;height:50px}
+.stick button.on{background:var(--sun);transform:rotate(-12deg) scale(1.15)}
+.warn{background:var(--sun);border:3px dashed var(--ink);padding:8px 12px;margin-bottom:16px;border-radius:8px;font-size:1rem}
+#msgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:24px}
+.msg{background:var(--sun);border:3px solid var(--ink);padding:14px;box-shadow:4px 4px 0 var(--ink);transform:rotate(var(--r));animation:pop .5s both}
+.msg:nth-child(even){background:#ffb3cd}
+
+/* ===== CONTACT ===== */
+#hi{background:var(--ink);color:var(--paper);text-align:center}
+#hi h2{color:var(--sun);transform:rotate(1deg)}
+.links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:28px 0}
+.links .btn{color:var(--ink)}
+.links .btn:nth-child(2){background:var(--pink)} .links .btn:nth-child(3){background:var(--grass)} .links .btn:nth-child(4){background:var(--sky)}
+#secret{background:#d00;color:#fff;font-size:1.2rem;margin-top:30px}
+footer{font-size:1rem;opacity:.8;margin-top:30px}
+#egg{cursor:pointer}
+
+/* ===== TOAST + FX ===== */
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,200%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;z-index:990;transition:transform .4s;font-family:var(--head);font-size:.9rem;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.conf{position:fixed;top:-50px;z-index:990;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+body.wild{animation:spin 2.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto}}
+@media (max-width:600px){section{padding:70px 5vw}.board{height:640px}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader"><div id="loadmsg">Inflating brain...</div><div class="bar"><span class="pl">✈️</span><div class="fill"></div></div></div>
+<div id="cur"></div>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="sky"></div>
+  <div class="fly">✈️</div>
+  <div class="float" style="left:8%;top:55%">⚽</div><div class="float" style="right:9%;top:48%;animation-delay:-1s">🎸</div>
+  <div class="float" style="left:16%;top:20%;animation-delay:-2s">💡</div><div class="float" style="right:18%;top:12%;animation-delay:-3s">🌍</div>
+  <div class="hero-in">
+    <h1 id="oh"></h1>
+    <p class="welcome">Welcome to my little corner of the internet.</p>
+    <p class="intro">I'm Kshitiz. Professional overthinker, amateur everything, and future aircraft designer.</p>
+    <svg id="me" viewBox="0 0 200 220" aria-label="Cartoon of Kshitiz (click me)">
+      <ellipse cx="100" cy="205" rx="55" ry="10" fill="#0003"/>
+      <rect x="55" y="140" width="90" height="62" rx="26" fill="#FF5D8F" stroke="#22204A" stroke-width="6"/>
+      <circle cx="100" cy="85" r="62" fill="#F2B98C" stroke="#22204A" stroke-width="6"/>
+      <path d="M40 80 Q45 20 100 22 Q158 20 160 80 Q135 45 100 52 Q65 45 40 80Z" fill="#22204A"/>
+      <path d="M100 8 L88 30 L112 30Z" fill="#22204A"/>
+      <circle cx="75" cy="88" r="15" fill="#fff" stroke="#22204A" stroke-width="4"/><circle cx="125" cy="88" r="15" fill="#fff" stroke="#22204A" stroke-width="4"/>
+      <circle class="pupil" cx="75" cy="88" r="6" fill="#22204A"/><circle class="pupil" cx="125" cy="88" r="6" fill="#22204A"/>
+      <path d="M72 120 Q100 148 128 120" fill="#fff" stroke="#22204A" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="58" cy="112" r="8" fill="#FF5D8F" opacity=".5"/><circle cx="142" cy="112" r="8" fill="#FF5D8F" opacity=".5"/>
+    </svg>
+    <div id="say">Click me. I dare you.</div>
+  </div>
+  <div class="hint">scroll down, brave explorer ↓</div>
+</section>
+
+<!-- WHO AM I -->
+<section id="who"><div class="wrap">
+  <h2>Who the heck am I?</h2>
+  <p class="sub">Tap a card. They flip. That's the whole feature, and I'm proud of it.</p>
+  <div class="grid" id="cards"></div>
+</div></section>
+
+<!-- TABS -->
+<section id="tabs"><div class="wrap">
+  <h2>My brain has too many tabs open</h2>
+  <p class="sub">Please don't ask which one is playing music.</p>
+  <div class="browser">
+    <div class="bar" id="tabbar" role="tablist"></div>
+    <div class="url" id="url">brain://aviation.exe</div>
+    <div class="win" id="win"></div>
+  </div>
+</div></section>
+
+<!-- DREAMS -->
+<section id="dreams"><div class="wrap">
+  <h2>My dreams are slightly unrealistic</h2>
+  <p class="sub">Drag the notes around. Double-tap one to mark it "in progress" (aka I started thinking about it).</p>
+  <div class="board" id="board"></div>
+  <p class="progress" id="prog">Dreams in progress: 0 / 5</p>
+</div></section>
+
+<!-- RANDOM -->
+<section id="rand"><div class="wrap">
+  <h2>Random facts about me</h2>
+  <p class="sub" style="margin-inline:auto">Press the button. Receive wisdom. Or nonsense. Honestly 50/50.</p>
+  <div id="fact">Nothing yet. Suspense!</div>
+  <button class="btn" id="factbtn">TELL ME SOMETHING RANDOM</button>
+  <p id="factn"></p>
+</div></section>
+
+<!-- GUESTBOOK -->
+<section id="guest"><div class="wrap">
+  <h2>The guestbook</h2>
+  <div class="warn">Heads up: this is a front-end demo. Messages live only in this tab and vanish when you refresh. A real guestbook needs a backend, and I'm not there yet.</div>
+  <div class="book">
+    <input id="gname" placeholder="Your name (or a cool alias)" maxlength="24" aria-label="Your name">
+    <textarea id="gtext" rows="3" placeholder="Write something nice. Or a joke. Or a football opinion." maxlength="140" aria-label="Your message"></textarea>
+    <div>Pick a sticker:</div>
+    <div class="stick" id="stick"></div>
+    <button class="btn" id="gsend">Stick it on the page</button>
+  </div>
+  <div id="msgs"></div>
+</div></section>
+
+<!-- CONTACT -->
+<section id="hi"><div class="wrap">
+  <h2>Alright, you've explored my brain enough.</h2>
+  <p>Want to talk, collaborate, share an idea, or just say hi?</p>
+  <div class="links">
+    <a class="btn" href="mailto:klyvoris@gmail.com">✉️ Email me</a>
+    <a class="btn" href="https://www.instagram.com/klyvoris" target="_blank" rel="noopener">📸 Instagram</a>
+    <a class="btn" href="https://github.com/stc26806-dot" target="_blank" rel="noopener">🐙 GitHub</a>
+  </div>
+  <button class="btn" id="secret">🚨 DO NOT PRESS 🚨</button>
+  <footer>Made by me, with too much coffee and not enough sleep. <span id="egg">✈️</span> <br>(Psst: try the Konami code, or click the plane five times.)</footer>
+</div></section>
+<div id="toast"></div>
+
+<script>
+/* ===== HELPERS ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let toastT; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function rain(list,n=40){ if(reduce)return; for(let i=0;i<n;i++){const c=document.createElement('div');c.className='conf';c.textContent=rnd(list);
+  c.style.left=Math.random()*100+'vw';c.style.fontSize=18+Math.random()*28+'px';c.style.animationDuration=2+Math.random()*2.5+'s';c.style.animationDelay=Math.random()*.8+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
+
+/* ===== LOADER ===== */
+(function(){
+  const msgs=['Inflating brain...','Untangling headphones...','Teaching the plane to fly...','Arguing with Messi...','Loading way too many ideas...'];
+  const fill=$('#loader .fill'),pl=$('#loader .pl'),lm=$('#loadmsg');let p=0,i=0;
+  const iv=setInterval(()=>{p+=Math.random()*14+4;if(p>=100){p=100;clearInterval(iv);setTimeout(()=>{$('#loader').classList.add('gone');intro()},300)}
+    fill.style.width=p+'%';pl.style.left=p+'%';if(Math.random()>.5)lm.textContent=msgs[i++%msgs.length]},260);
+})();
+
+/* ===== HERO: title, sky, avatar ===== */
+function intro(){const h=$('#oh');'OH! YOU FOUND ME.'.split('').forEach((c,i)=>{const s=document.createElement('span');s.textContent=c===' '?'\u00a0':c;s.style.animationDelay=i*.05+'s';h.appendChild(s)})}
+(function sky(){const s=$('#sky');
+  for(let i=0;i<5;i++){const c=document.createElement('div');c.className='cloud';c.textContent='☁️';c.style.top=Math.random()*45+'%';c.style.animationDuration=40+Math.random()*40+'s';c.style.animationDelay=-Math.random()*60+'s';s.appendChild(c)}
+  for(let i=0;i<14;i++){const c=document.createElement('div');c.className='star';c.textContent='✨';c.style.left=Math.random()*100+'%';c.style.top=Math.random()*55+'%';c.style.animationDelay=Math.random()*2+'s';s.appendChild(c)}
+})();
+const lines=["Ow. That was my face.","I'm not lost, I'm exploring.","Fun fact: I once forgot what I was googling WHILE googling.","Can you see me? I can see you. (I can't.)","Aircraft engineer loading... 3%","Messi called. He's fine without me.","Stop poking, start scrolling!","I contain 47% ideas and 53% snacks."];
+$('#me').addEventListener('click',e=>{const m=e.currentTarget;m.classList.remove('jump');void m.getBoundingClientRect();m.classList.add('jump');$('#say').textContent=rnd(lines)});
+document.addEventListener('pointermove',e=>{ // pupils follow pointer
+  $$('.pupil').forEach(p=>{const b=p.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),a=Math.atan2(dy,dx);
+    p.style.transform=`translate(${Math.cos(a)*5}px,${Math.sin(a)*5}px)`});
+});
+
+/* ===== CURSOR ===== */
+(function(){const c=$('#cur');let last=0;
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';
+    const now=performance.now();if(now-last>70&&!reduce){last=now;const t=document.createElement('div');t.className='trail';t.textContent=rnd(['✨','⚽','✈️','⭐','💥']);t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),800)}});
+  document.addEventListener('pointerover',e=>c.classList.toggle('big',!!e.target.closest('a,button,.card,.tab,.note')));
+})();
+
+/* ===== FLIP CARDS ===== */
+const cardData=[
+ ['✈️','Future aircraft guy','Currently dreaming about designing planes. Still trying to figure out how everything works.','Plot twist: the plane has to actually fly.'],
+ ['⚽','Football addict','Sometimes I play like Messi. Reality disagrees.','Reality is a very strict referee.'],
+ ['💻','Tech explorer','I learn things, break things, fix things, and occasionally pretend I know what I\'m doing.','Ctrl+Z is my best friend.'],
+ ['🌍','Travel dreamer','My passport has more dreams than stamps.','Nepal → Japan → ??? (taking suggestions)'],
+ ['💡','Future entrepreneur','Too many ideas. Not enough hours in a day.','Currently accepting 25-hour days.']];
+cardData.forEach(([e,t,d,b])=>{const k=document.createElement('button');k.className='card';k.setAttribute('aria-label',t+' - tap to flip');
+  k.innerHTML=`<div class="in"><div class="face"><span class="e">${e}</span><h3>${t}</h3><span>${d}</span></div><div class="face back"><span class="e">🤫</span><span>${b}</span></div></div>`;
+  k.onclick=()=>k.classList.toggle('flip');$('#cards').appendChild(k)});
+
+/* ===== BROWSER TABS ===== */
+const tabData=[
+ ['Aviation.exe','✈️','aviation.exe','Aircraft Obsession Level','95%','I stare at planes like they owe me money. Someday one of them will have MY name on the design sheet.'],
+ ['Football Mode','⚽','football-mode','Skill vs Confidence','60%','Confidence: 100%. Skill: loading. Goals scored in my imagination: unlimited.'],
+ ['Coding Experiments','💻','coding-experiments','Bugs Fixed vs Bugs Created','50%','Every bug I fix makes a cousin. This very website is proof that I am learning in public.'],
+ ['Business Ideas','💡','business-ideas','Ideas Actually Started','20%','Notes app: 400 ideas. Companies launched: working on it. Please be patient.'],
+ ['Travel Plans','🧳','travel-plans','Places Visited vs Wishlist','25%','Wishlist is long. Wallet is not. Both are growing, one slower than the other.'],
+ ['Music Player','🎵','music-player','Vibes','100%','Currently playing: whatever matches my mood. Sometimes it is sad songs while eating happy food.'],
+ ['Random Thoughts','🤔','random-thoughts','Brain Static','88%','"What if birds are just tiny natural drones?" Sorry. That was today.']];
+tabData.forEach((t,i)=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=t[1]+' '+t[0];b.onclick=()=>openTab(i);$('#tabbar').appendChild(b)});
+function openTab(i){const t=tabData[i];$$('.tab').forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-selected',i===j)});$('#url').textContent='brain://'+t[2];
+  $('#win').innerHTML=`<h3>${t[1]} ${t[0]}</h3><p>${t[5]}</p><div>${t[3]}: <b>${t[4]}</b></div><div class="meter"><i></i></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#win .meter i').style.width=t[4]}))}
+openTab(0);
+
+/* ===== DREAM BOARD (draggable) ===== */
+const dreams=[['🛩️','Design my own aircraft','And watch it fly. No pressure.'],['🏢','Build real businesses','Starting with ones that don\'t need a mascot.'],['🗺️','See the whole world','One bad map reading at a time.'],['🎮','Make games and websites','This site is level 1.'],['🧠','Never stop learning','Even if my brain needs a reboot.']];
+(function(){const b=$('#board'),bw=()=>b.clientWidth;let top=null,count=0;
+  dreams.forEach((d,i)=>{const n=document.createElement('div');n.className='note';n.tabIndex=0;n.innerHTML=`<span class="e">${d[0]}</span><b>${d[1]}</b><small>${d[2]}</small>`;
+    n.style.left=(6+(i%3)*30)+'%';n.style.top=(30+Math.floor(i/3)*220-(i%3)*0)+'px';n.style.transform=`rotate(${(Math.random()*10-5).toFixed(1)}deg)`;b.appendChild(n);
+    let sx,sy,ox,oy,drag=false;
+    n.addEventListener('pointerdown',e=>{drag=true;n.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=n.offsetLeft;oy=n.offsetTop;n.classList.add('drag')});
+    n.addEventListener('pointermove',e=>{if(!drag)return;n.style.left=Math.max(0,Math.min(b.clientWidth-n.offsetWidth,ox+e.clientX-sx))+'px';n.style.top=Math.max(0,Math.min(b.clientHeight-n.offsetHeight,oy+e.clientY-sy))+'px'});
+    n.addEventListener('pointerup',()=>{drag=false;n.classList.remove('drag')});
+    n.addEventListener('dblclick',()=>{const was=n.classList.toggle('done');count+=was?1:-1;$('#prog').textContent=`Dreams in progress: ${count} / 5`;
+      if(was)toast('Started thinking about it. Progress!');if(count===5){toast('ALL DREAMS STARTED! Now do the hard part.');rain(['✈️','🌍','💡','⭐'],30)}});
+    n.addEventListener('keydown',e=>{if(e.key==='Enter')n.dispatchEvent(new Event('dblclick'))});
+  });
+})();
+
+/* ===== RANDOM FACTS ===== */
+const facts=["I once spent 3 hours planning a trip I never took. Great trip though.","I've designed 12 airplanes in my head. 0 of them have working wings.","My room has a 'system'. Only I understand it. Sometimes not even me.","I can explain how planes fly, but I still clap when they land.","I say 'five more minutes' to my alarm like it's a negotiation.","I know way too many football stats and way too few useful ones.","I've opened my code editor to fix one thing and rebuilt everything.","My favorite way to travel is looking out of the airplane window like a kid.","I have started more projects than I have finished. The ratio is improving. Slowly.","I'm 20 and still figuring life out. The map says 'good luck.'","I think about owning a business, then I think about lunch.","I once googled 'how to be good at everything'. Results were disappointing.","Nepal to Japan taught me: the world is bigger than your Wi-Fi.","I believe every problem can be solved with snacks and a good playlist.","My ideal Saturday: football, coding, a nap, more coding.","I trust paper planes more than most weather forecasts.","I make mistakes professionally. It's called learning.","Somewhere in my notes app there is a billion-dollar idea. And a grocery list."];
+let lastF=-1,fc=0;
+$('#factbtn').onclick=()=>{let i;do{i=Math.floor(Math.random()*facts.length)}while(i===lastF);lastF=i;const f=$('#fact');f.textContent=facts[i];f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  fc++;$('#factn').textContent=fc>=10?'You clicked '+fc+' times. You absolute legend.':'Facts revealed: '+fc+' / '+facts.length;};
+
+/* ===== GUESTBOOK (front-end only) ===== */
+let stk='😎';['😎','⭐','🍕','⚽','✈️','🔥'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.className=s===stk?'on':'';b.setAttribute('aria-label','Sticker '+s);
+  b.onclick=()=>{stk=s;$$('#stick button').forEach(x=>x.classList.toggle('on',x===b))};$('#stick').appendChild(b)});
+$('#gsend').onclick=()=>{const n=$('#gname').value.trim()||'Mystery guest',t=$('#gtext').value.trim();
+  if(!t){toast('Write a message first. The page is empty and sad.');return}
+  const m=document.createElement('div');m.className='msg';m.style.setProperty('--r',(Math.random()*6-3).toFixed(1)+'deg');
+  const bn=document.createElement('b');bn.textContent=stk+' '+n;const p=document.createElement('p');p.textContent=t; // textContent prevents HTML injection
+  m.append(bn,p);$('#msgs').prepend(m);$('#gtext').value='';toast('Stuck! (Only in this tab, remember.)')};
+
+/* ===== EASTER EGGS ===== */
+let eggs=0;$('#egg').onclick=()=>{if(++eggs===5){eggs=0;toast('You found the plane! Here are more planes.');rain(['✈️','🛩️','🛫'],35)}};
+$('#secret').onclick=()=>{document.body.classList.add('wild');toast('I SAID DO NOT PRESS. Fine. Here is everything.');rain(['🎉','⚽','✈️','🍕','🎸','🦆'],60);setTimeout(()=>document.body.classList.remove('wild'),2600)};
+const code=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
+document.addEventListener('keydown',e=>{ki=(e.key===code[ki])?ki+1:(e.key===code[0]?1:0);if(ki===code.length){ki=0;toast('KONAMI! You are officially a legend.');rain(['⚽','🏆','⭐'],50)}});
+console.log('%cHey, you opened the console! Nice. Say hi: scroll to the bottom.','font-size:16px;color:#FF5D8F');
+</script>
+</body>
+</html>
